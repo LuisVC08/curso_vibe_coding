@@ -4,6 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Monitor Telemetría ESP32</title>
+    <!-- Tipografías contemporáneas de Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -11,11 +15,15 @@
     <main class="dashboard">
         <header class="header">
             <div class="title-group">
-                <h1>ESP32-S3 // Monitor de Motor</h1>
-                <p class="subtitle">Nodo Industrial #01 • IP: 192.168.1.45</p>
+                <h1>Monitor de Motor · ESP32-S3</h1>
+                <p class="subtitle">Nodo Principal 01 &nbsp;—&nbsp; 192.168.1.45</p>
             </div>
-            <div class="status-badge">
-                <span class="dot"></span> EN LÍNEA
+            
+            <div class="header-right">
+                <time id="reloj" class="datetime">Cargando hora...</time>
+                <div class="status-badge">
+                    <span class="dot"></span> En línea
+                </div>
             </div>
         </header>
 
@@ -23,8 +31,8 @@
             <!-- Tarjeta Temperatura -->
             <article class="card">
                 <div class="card-header">
-                    <span class="label">TEMPERATURA</span>
-                    <span class="tag ok">NORMAL</span>
+                    <span class="label">Temperatura</span>
+                    <span class="tag ok">Normal</span>
                 </div>
                 <div class="metric">
                     <span class="value">64.8</span>
@@ -39,8 +47,8 @@
             <!-- Tarjeta Vibración -->
             <article class="card">
                 <div class="card-header">
-                    <span class="label">VIBRACIÓN (RMS)</span>
-                    <span class="tag warn">PRECAUCIÓN</span>
+                    <span class="label">Vibración (RMS)</span>
+                    <span class="tag warn">Precaución</span>
                 </div>
                 <div class="metric">
                     <span class="value">4.2</span>
@@ -49,14 +57,14 @@
                 <div class="progress-bg">
                     <div class="progress-fill vib" style="width: 78%;"></div>
                 </div>
-                <p class="meta">Umbral crítico: &gt; 4.5 mm/s</p>
+                <p class="meta">Umbral crítico: mayor a 4.5 mm/s</p>
             </article>
 
             <!-- Tarjeta Humedad -->
             <article class="card">
                 <div class="card-header">
-                    <span class="label">HUMEDAD RELATIVA</span>
-                    <span class="tag ok">ÓPTIMO</span>
+                    <span class="label">Humedad Relativa</span>
+                    <span class="tag ok">Óptimo</span>
                 </div>
                 <div class="metric">
                     <span class="value">41</span>
@@ -70,43 +78,62 @@
         </section>
 
         <section class="log-section">
-            <h2>Últimas lecturas registradas (Simulación)</h2>
-            <table>
-                <thead>
-                    <tr>
-                        <th>Marca de Tiempo</th>
-                        <th>Temp (°C)</th>
-                        <th>Vibración (mm/s)</th>
-                        <th>Humedad (%)</th>
-                        <th>Estado</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td>11:25:00</td>
-                        <td>64.8</td>
-                        <td>4.2</td>
-                        <td>41</td>
-                        <td><span class="text-warn">Vibración elevada</span></td>
-                    </tr>
-                    <tr>
-                        <td>11:20:00</td>
-                        <td>63.9</td>
-                        <td>3.1</td>
-                        <td>42</td>
-                        <td><span class="text-ok">Estable</span></td>
-                    </tr>
-                    <tr>
-                        <td>11:15:00</td>
-                        <td>62.5</td>
-                        <td>2.8</td>
-                        <td>42</td>
-                        <td><span class="text-ok">Estable</span></td>
-                    </tr>
-                </tbody>
-            </table>
+            <h2>Registro de lecturas recientes</h2>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Hora</th>
+                            <th>Temperatura</th>
+                            <th>Vibración</th>
+                            <th>Humedad</th>
+                            <th>Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="time-col">11:51:00</td>
+                            <td>64.8 °C</td>
+                            <td>4.2 mm/s</td>
+                            <td>41 %</td>
+                            <td><span class="text-warn">Vibración elevada</span></td>
+                        </tr>
+                        <tr>
+                            <td class="time-col">11:46:00</td>
+                            <td>63.9 °C</td>
+                            <td>3.1 mm/s</td>
+                            <td>42 %</td>
+                            <td><span class="text-ok">Estable</span></td>
+                        </tr>
+                        <tr>
+                            <td class="time-col">11:41:00</td>
+                            <td>62.5 °C</td>
+                            <td>2.8 mm/s</td>
+                            <td>42 %</td>
+                            <td><span class="text-ok">Estable</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
         </section>
     </main>
+
+    <script>
+        function actualizarReloj() {
+            const ahora = new Date();
+            const opcionesFecha = { day: '2-digit', month: 'short', year: 'numeric' };
+            const fecha = ahora.toLocaleDateString('es-MX', opcionesFecha).replace('.', '');
+            const hora = ahora.toLocaleTimeString('es-MX', { 
+                hour: '2-digit', 
+                minute: '2-digit', 
+                second: '2-digit',
+                hour12: false 
+            });
+            document.getElementById('reloj').textContent = `${fecha} · ${hora}`;
+        }
+        actualizarReloj();
+        setInterval(actualizarReloj, 1000);
+    </script>
 
 </body>
 </html>
