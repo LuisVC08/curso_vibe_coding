@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Monitor Telemetría ESP32</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+    <main class="dashboard">
+        <header class="header">
+            <div class="title-group">
+                <h1>ESP32-S3 // Monitor de Motor</h1>
+                <p class="subtitle">Nodo Industrial #01 • IP: 192.168.1.45</p>
+            </div>
+            <div class="status-badge">
+                <span class="dot"></span> EN LÍNEA
+            </div>
+        </header>
+
+        <section class="grid-sensores">
+            <!-- Tarjeta Temperatura -->
+            <article class="card">
+                <div class="card-header">
+                    <span class="label">TEMPERATURA</span>
+                    <span class="tag ok">NORMAL</span>
+                </div>
+                <div class="metric">
+                    <span class="value">64.8</span>
+                    <span class="unit">°C</span>
+                </div>
+                <div class="progress-bg">
+                    <div class="progress-fill temp" style="width: 65%;"></div>
+                </div>
+                <p class="meta">Rango operativo: 20°C – 85°C</p>
+            </article>
+
+            <!-- Tarjeta Vibración -->
+            <article class="card">
+                <div class="card-header">
+                    <span class="label">VIBRACIÓN (RMS)</span>
+                    <span class="tag warn">PRECAUCIÓN</span>
+                </div>
+                <div class="metric">
+                    <span class="value">4.2</span>
+                    <span class="unit">mm/s</span>
+                </div>
+                <div class="progress-bg">
+                    <div class="progress-fill vib" style="width: 78%;"></div>
+                </div>
+                <p class="meta">Umbral crítico: &gt; 4.5 mm/s</p>
+            </article>
+
+            <!-- Tarjeta Humedad -->
+            <article class="card">
+                <div class="card-header">
+                    <span class="label">HUMEDAD RELATIVA</span>
+                    <span class="tag ok">ÓPTIMO</span>
+                </div>
+                <div class="metric">
+                    <span class="value">41</span>
+                    <span class="unit">%</span>
+                </div>
+                <div class="progress-bg">
+                    <div class="progress-fill hum" style="width: 41%;"></div>
+                </div>
+                <p class="meta">Ambiente de carcasa cerrado</p>
+            </article>
+        </section>
+
+        <section class="log-section">
+            <h2>Últimas lecturas registradas (Simulación)</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Marca de Tiempo</th>
+                        <th>Temp (°C)</th>
+                        <th>Vibración (mm/s)</th>
+                        <th>Humedad (%)</th>
+                        <th>Estado</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>11:25:00</td>
+                        <td>64.8</td>
+                        <td>4.2</td>
+                        <td>41</td>
+                        <td><span class="text-warn">Vibración elevada</span></td>
+                    </tr>
+                    <tr>
+                        <td>11:20:00</td>
+                        <td>63.9</td>
+                        <td>3.1</td>
+                        <td>42</td>
+                        <td><span class="text-ok">Estable</span></td>
+                    </tr>
+                    <tr>
+                        <td>11:15:00</td>
+                        <td>62.5</td>
+                        <td>2.8</td>
+                        <td>42</td>
+                        <td><span class="text-ok">Estable</span></td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+    </main>
+
+</body>
+</html>
