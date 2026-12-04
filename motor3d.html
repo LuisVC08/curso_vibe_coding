@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gemelo Digital 3D · ESP32-S3</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <!-- Carga directa de Three.js y OrbitControls compatible con apertura local (file://) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+</head>
+<body class="viewer-body">
+
+    <div class="viewer-layout">
+        <header class="viewer-header">
+            <div>
+                <h1>GEMELO DIGITAL 3D // MOTOR ASÍNCRONO</h1>
+                <p class="subtitle">NODO PRINCIPAL 01 // TELEMETRÍA EN VIVO</p>
+            </div>
+            <a href="index.html" class="nav-btn-3d">
+                <span>←</span>
+                <span>VOLVER AL DASHBOARD</span>
+            </a>
+        </header>
+
+        <div class="canvas-container" id="canvas-container">
+            <aside class="hud-panel">
+                <div>
+                    <span class="hud-title">TELEMETRÍA EN MODELO</span>
+                    <div class="hud-metrics">
+                        <div>
+                            <small>TEMP. NÚCLEO</small>
+                            <strong id="hud-temp" style="color: var(--accent-cyan);">64.8 °C</strong>
+                        </div>
+                        <div>
+                            <small>VIBRACIÓN</small>
+                            <strong id="hud-vib" style="color: var(--accent-coral);">4.2 mm/s</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="slider-label">
+                        <span>VELOCIDAD EJE</span>
+                        <strong id="lbl-rpm">1,450 RPM</strong>
+                    </label>
+                    <input type="range" id="ctrl-rpm" min="0" max="3000" value="1450">
+                </div>
+
+                <div>
+                    <label class="slider-label">
+                        <span>SIMULAR VIBRACIÓN</span>
+                        <strong id="lbl-vib">4.2 mm/s</strong>
+                    </label>
+                    <input type="range" id="ctrl-vib" min="0" max="10" step="0.1" value="4.2">
+                </div>
+
+                <div>
+                    <label class="slider-label">
+                        <span>SIMULAR TEMP.</span>
+                        <strong id="lbl-temp">64.8 °C</strong>
+                    </label>
+                    <input type="range" id="ctrl-temp" min="20" max="100" step="0.5" value="64.8">
+                </div>
+
+                <p class="hud-hint">[ARRASTRAR: ROTAR] · [RUEDA: ZOOM]</p>
+            </aside>
+        </div>
+    </div>
+
+    <script>
+        const container = document.getElementById('canvas-container');
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x050507);
+        scene.fog = new THREE.FogExp2(0x050507, 0.045);
+
+        const width = container.clientWidth || 900;
+        const height = container.clientHeight || 550;
+
+        const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 100);
+        camera.position.set(5.2, 3.4, 5.8);
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true });
+        renderer.setSize(width, height);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        container.appendChild(renderer.domElement);
+
+        const controls = new THREE.OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true;
+        controls.dampingFactor = 0.06;
+        controls.minDistance = 3;
+        controls.maxDistance = 14;
+
+        // Iluminación estilo Cyber-Teal
+        const ambientLight = new THREE.AmbientLight(0xffffff, 0.55);
+        scene.add(ambientLight);
+
+        const keyLight = new THREE.DirectionalLight(0x06b6d4, 2.2);
+        keyLight.position.set(6, 8, 5);
+        scene.add(keyLight);
+
+        const rimLight = new THREE.DirectionalLight(0xa78bfa, 1.5);
+        rimLight.position.set(-6, 4, -5);
+        scene.add(rimLight);
+
+        const thermalLight = new THREE.PointLight(0x06b6d4, 3, 6);
+        thermalLight.position.set(0, 1.35, 0);
+        scene.add(thermalLight);
+
+        // Cuadrícula de piso técnica
+        const gridHelper = new THREE.GridHelper(16, 24, 0x1f2430, 0x0e1015);
+        scene.add(gridHelper);
+
+        // Materiales
+        const matCarcasa = new THREE.MeshStandardMaterial({
+            color: 0x181c26,
+            metalness: 0.75,
+            roughness: 0.35
+        });
+
+        const matAletas = new THREE.MeshStandardMaterial({
+            color: 0x10131a,
+            metalness: 0.8,
+            roughness: 0.3
+        });
+
+        const matAcero = new THREE.MeshStandardMaterial({
+            color: 0xf8fafc,
+            metalness: 0.85,
+            roughness: 0.2
+        });
+
+        const matAcentoCyan = new THREE.MeshStandardMaterial({
+            color: 0x06b6d4,
+            emissive: 0x06b6d4,
+            emissiveIntensity: 0.4,
+            metalness: 0.5,
+            roughness: 0.2
+        });
+
+        const motorGroup = new THREE.Group();
+        motorGroup.position.y = 1.35;
+        scene.add(motorGroup);
+
+        // Estator
+        const bodyGeo = new THREE.CylinderGeometry(1.15, 1.15, 2.6, 36);
+        bodyGeo.rotateZ(Math.PI / 2);
+        motorGroup.add(new THREE.Mesh(bodyGeo, matCarcasa));
+
+        // Aletas radiales
+        const numAletas = 24;
+        for (let i = 0; i < numAletas; i++) {
+            const angle = (i / numAletas) * Math.PI * 2;
+            const finGeo = new THREE.BoxGeometry(2.3, 0.14, 0.05);
+            const fin = new THREE.Mesh(finGeo, matAletas);
+            fin.position.set(0, Math.cos(angle) * 1.18, Math.sin(angle) * 1.18);
+            fin.rotation.x = -angle;
+            motorGroup.add(fin);
+        }
+
+        // Tapas frontal y trasera
+        const capGeo = new THREE.CylinderGeometry(1.16, 0.95, 0.35, 36);
+        capGeo.rotateZ(Math.PI / 2);
+
+        const frontCap = new THREE.Mesh(capGeo, matAletas);
+        frontCap.position.x = 1.45;
+        motorGroup.add(frontCap);
+
+        const rearCap = new THREE.Mesh(capGeo, matAletas);
+        rearCap.rotation.y = Math.PI;
+        rearCap.position.x = -1.45;
+        motorGroup.add(rearCap);
+
+        // Caja de bornes superior
+        const terminalBox = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.45, 0.75), matCarcasa);
+        terminalBox.position.set(0.2, 1.35, 0);
+        motorGroup.add(terminalBox);
+
+        const terminalLid = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.06, 0.8), matAcentoCyan);
+        terminalLid.position.set(0.2, 1.59, 0);
+        motorGroup.add(terminalLid);
+
+        // Base de montaje
+        const baseMesh = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.22, 2.1), matAletas);
+        baseMesh.position.y = -1.24;
+        motorGroup.add(baseMesh);
+
+        // Rotor y polea
+        const rotorGroup = new THREE.Group();
+        rotorGroup.position.x = 1.6;
+        motorGroup.add(rotorGroup);
+
+        const shaftGeo = new THREE.CylinderGeometry(0.22, 0.22, 1.2, 24);
+        shaftGeo.rotateZ(Math.PI / 2);
+        const shaftMesh = new THREE.Mesh(shaftGeo, matAcero);
+        shaftMesh.position.x = 0.4;
+        rotorGroup.add(shaftMesh);
+
+        const pulleyGeo = new THREE.CylinderGeometry(0.55, 0.55, 0.38, 32);
+        pulleyGeo.rotateZ(Math.PI / 2);
+        const pulleyMesh = new THREE.Mesh(pulleyGeo, matCarcasa);
+        pulleyMesh.position.x = 0.65;
+        rotorGroup.add(pulleyMesh);
+
+        const markerMesh = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.48, 0.08), matAcentoCyan);
+        markerMesh.position.set(0.65, 0.28, 0);
+        rotorGroup.add(markerMesh);
+
+        // Controles HUD
+        const ctrlRpm = document.getElementById('ctrl-rpm');
+        const ctrlVib = document.getElementById('ctrl-vib');
+        const ctrlTemp = document.getElementById('ctrl-temp');
+
+        const lblRpm = document.getElementById('lbl-rpm');
+        const lblVib = document.getElementById('lbl-vib');
+        const lblTemp = document.getElementById('lbl-temp');
+        const hudTemp = document.getElementById('hud-temp');
+        const hudVib = document.getElementById('hud-vib');
+
+        let rpm = 1450;
+        let vibracion = 4.2;
+        let temperatura = 64.8;
+
+        ctrlRpm.addEventListener('input', (e) => {
+            rpm = parseFloat(e.target.value);
+            lblRpm.textContent = `${rpm.toLocaleString('es-MX')} RPM`;
+        });
+
+        ctrlVib.addEventListener('input', (e) => {
+            vibracion = parseFloat(e.target.value);
+            lblVib.textContent = `${vibracion.toFixed(1)} mm/s`;
+            hudVib.textContent = `${vibracion.toFixed(1)} mm/s`;
+            hudVib.style.color = vibracion > 3.5 ? '#fb7185' : '#06b6d4';
+        });
+
+        ctrlTemp.addEventListener('input', (e) => {
+            temperatura = parseFloat(e.target.value);
+            lblTemp.textContent = `${temperatura.toFixed(1)} °C`;
+            hudTemp.textContent = `${temperatura.toFixed(1)} °C`;
+            
+            if (temperatura > 75) {
+                thermalLight.color.setHex(0xfb7185);
+                hudTemp.style.color = '#fb7185';
+            } else {
+                thermalLight.color.setHex(0x06b6d4);
+                hudTemp.style.color = '#06b6d4';
+            }
+        });
+
+        const clock = new THREE.Clock();
+
+        function animate() {
+            requestAnimationFrame(animate);
+            const delta = clock.getDelta();
+            const elapsed = clock.getElapsedTime();
+
+            const radPerSec = (rpm / 60) * Math.PI * 2;
+            rotorGroup.rotation.x += radPerSec * delta * 0.15;
+
+            const amp = vibracion * 0.0045;
+            motorGroup.position.y = 1.35 + Math.sin(elapsed * 55) * amp;
+            motorGroup.position.z = Math.cos(elapsed * 48) * amp;
+
+            controls.update();
+            renderer.render(scene, camera);
+        }
+
+        animate();
+
+        window.addEventListener('resize', () => {
+            const w = container.clientWidth;
+            const h = container.clientHeight;
+            camera.aspect = w / h;
+            camera.updateProjectionMatrix();
+            renderer.setSize(w, h);
+        });
+    </script>
+
+</body>
+</html>

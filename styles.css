@@ -25,7 +25,6 @@
 
 body {
     background-color: var(--bg-main);
-    /* Sutil cuadrícula de fondo estilo plano técnico */
     background-image: radial-gradient(#1e293b 1px, transparent 1px);
     background-size: 24px 24px;
     color: var(--text-primary);
@@ -70,6 +69,29 @@ h1 {
     align-items: center;
     gap: 0.85rem;
     flex-wrap: wrap;
+}
+
+/* Botón hacia/desde el módulo 3D */
+.nav-btn-3d {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background-color: rgba(167, 139, 250, 0.1);
+    color: var(--accent-violet);
+    border: 1px solid rgba(167, 139, 250, 0.35);
+    padding: 0.4rem 0.85rem;
+    border-radius: 2px;
+    text-decoration: none;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    transition: all 0.2s ease;
+}
+
+.nav-btn-3d:hover {
+    background-color: rgba(167, 139, 250, 0.2);
+    border-color: var(--accent-violet);
+    box-shadow: 0 0 12px rgba(167, 139, 250, 0.25);
 }
 
 .datetime {
@@ -248,5 +270,117 @@ tbody tr:last-child td {
     border-bottom: none;
 }
 
+.time-col {
+    color: var(--text-secondary);
+}
+
 .text-ok { color: var(--accent-cyan); }
 .text-warn { color: var(--accent-coral); }
+
+/* --- ESTILOS DEL MÓDULO VISOR 3D (motor3d.html) --- */
+.viewer-body {
+    padding: 1.5rem 2rem;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.viewer-layout {
+    max-width: 1200px;
+    width: 100%;
+    margin: 0 auto;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+}
+
+.viewer-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 1rem;
+    border-bottom: 1px dashed var(--border-color);
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+.canvas-container {
+    position: relative;
+    flex: 1;
+    min-height: 500px;
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 2px;
+    overflow: hidden;
+}
+
+.hud-panel {
+    position: absolute;
+    top: 1.25rem;
+    left: 1.25rem;
+    width: 280px;
+    background-color: rgba(14, 16, 21, 0.88);
+    backdrop-filter: blur(10px);
+    border: 1px solid var(--border-color);
+    border-left: 3px solid var(--accent-cyan);
+    border-radius: 2px;
+    padding: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.1rem;
+    z-index: 10;
+}
+
+.hud-title {
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    color: var(--text-secondary);
+}
+
+.hud-metrics {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+    margin-top: 0.45rem;
+    padding-top: 0.65rem;
+    border-top: 1px dashed var(--border-color);
+}
+
+.hud-metrics small {
+    display: block;
+    font-size: 0.68rem;
+    color: var(--text-secondary);
+}
+
+.hud-metrics strong {
+    font-family: var(--font-display);
+    font-size: 1.05rem;
+}
+
+.slider-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    margin-bottom: 0.35rem;
+}
+
+.slider-label strong {
+    color: var(--text-primary);
+}
+
+.hud-panel input[type="range"] {
+    width: 100%;
+    accent-color: var(--accent-cyan);
+    cursor: pointer;
+}
+
+.hud-hint {
+    font-size: 0.7rem;
+    color: var(--text-secondary);
+    text-align: center;
+    padding-top: 0.5rem;
+    border-top: 1px dashed var(--border-color);
+}
